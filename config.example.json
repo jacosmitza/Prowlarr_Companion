@@ -1,0 +1,23 @@
+{
+  "qbittorrent": {
+    "url": "http://127.0.0.1:8080",
+    "username": "<YOUR_QB_USERNAME>",
+    "password": "<YOUR_QB_PASSWORD>",
+    "verify_ssl": true
+  },
+  "prowlarr": {
+    "url": "http://127.0.0.1:9696",
+    "api_key": "<YOUR_PROWLARR_API_KEY>",
+    "verify_ssl": true
+  },
+  "jackett": {
+    "url": "http://127.0.0.1:9117",
+    "api_key": "<YOUR_JACKETT_API_KEY>",
+    "verify_ssl": true
+  },
+  "flaresolverr": {
+    "url": "http://127.0.0.1:8191",
+    "verify_ssl": true
+  },
+  "refresh_interval_sec": 3
+}

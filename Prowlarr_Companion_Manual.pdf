@@ -1,0 +1,401 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3016 >>
+stream
+q 0.60 w 0.100 0.120 0.150 rg 0.00 541.89 595.28 300.00 re f Q
+q 0.60 w 0.960 0.510 0.130 rg 0.00 535.89 595.28 6.00 re f Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 721.89 48.00 48.00 re f Q
+q 0.100 0.120 0.150 rg BT /F2 28.00 Tf 64.00 737.89 Td (P) Tj ET Q
+q 0.970 0.980 0.990 rg BT /F2 30.00 Tf 48.00 673.89 Td (Prowlarr_Companion) Tj ET Q
+q 0.780 0.820 0.880 rg BT /F1 13.00 Tf 48.00 645.89 Td (Local-first web dashboard for managing active qBittorrent torrents, Prowlarr &) Tj ET Q
+q 0.780 0.820 0.880 rg BT /F1 13.00 Tf 48.00 627.89 Td (Jackett indexer health, smart queue prioritisation, stalled-download recovery, and) Tj ET Q
+q 0.780 0.820 0.880 rg BT /F1 13.00 Tf 48.00 609.89 Td (QBT Cleaner disk hygiene.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 9.50 Tf 48.00 575.89 Td (USER & OPERATIONS MANUAL  |  VERSION 1.0.0) Tj ET Q
+q 0.60 w 0.960 0.970 0.980 rg 0.840 0.870 0.900 RG 48.00 308.89 499.28 178.00 re B Q
+q 0.350 0.400 0.480 rg BT /F2 9.00 Tf 64.00 464.89 Td (DOCUMENT SUMMARY) Tj ET Q
+q 0.180 0.220 0.280 rg BT /F2 10.00 Tf 64.00 438.89 Td (Version) Tj ET Q
+q 0.280 0.330 0.400 rg BT /F1 10.00 Tf 198.00 438.89 Td (v1.0.0) Tj ET Q
+q 0.180 0.220 0.280 rg BT /F2 10.00 Tf 64.00 414.89 Td (Date) Tj ET Q
+q 0.280 0.330 0.400 rg BT /F1 10.00 Tf 198.00 414.89 Td (2026-12-22) Tj ET Q
+q 0.180 0.220 0.280 rg BT /F2 10.00 Tf 64.00 390.89 Td (Author) Tj ET Q
+q 0.280 0.330 0.400 rg BT /F1 10.00 Tf 198.00 390.89 Td (Jaco Smit \(@jacosmitza\)) Tj ET Q
+q 0.180 0.220 0.280 rg BT /F2 10.00 Tf 64.00 366.89 Td (License) Tj ET Q
+q 0.280 0.330 0.400 rg BT /F1 10.00 Tf 198.00 366.89 Td (MIT Open Source) Tj ET Q
+q 0.180 0.220 0.280 rg BT /F2 10.00 Tf 64.00 342.89 Td (Default Address) Tj ET Q
+q 0.280 0.330 0.400 rg BT /F1 10.00 Tf 198.00 342.89 Td (http://127.0.0.1:8787) Tj ET Q
+q 0.180 0.220 0.280 rg BT /F2 10.00 Tf 64.00 318.89 Td (Database) Tj ET Q
+q 0.280 0.330 0.400 rg BT /F1 10.00 Tf 198.00 318.89 Td (SQLite \(data/prowlarr_companion.db\)) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 11.00 Tf 48.00 262.89 Td (CONTENTS) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 256.89 40.00 2.00 re f Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 234.89 Td (1. Overview & Architecture) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 214.89 Td (2. Requirements & Installation) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 194.89 Td (3. Configuration & Service Connections) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 174.89 Td (4. Dashboard Views & Daily Operations) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 154.89 Td (5. Queue Prioritisation & Stalled Download Monitor) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 134.89 Td (6. QBT Cleaner & Orphaned Disk Trimmer) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 114.89 Td (7. Database, Logging, Lifecycle & Network Options) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 94.89 Td (8. Security, Privacy & Code Signing Policy) Tj ET Q
+q 0.220 0.260 0.320 rg BT /F1 10.50 Tf 56.00 74.89 Td (9. Troubleshooting Reference) Tj ET Q
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 8581 >>
+stream
+q 0.60 w 0.820 0.850 0.890 RG 48.00 805.89 499.28 0.75 re S Q
+q 0.350 0.400 0.480 rg BT /F2 8.50 Tf 48.00 811.89 Td (Prowlarr_Companion v1.0.0 - User Manual) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 775.89 Td (1. Overview & Architecture) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 769.89 499.28 1.50 re f Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 753.89 Td (Prowlarr_Companion is a lightweight FastAPI + HTML5 web application designed to streamline active torrent) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 739.89 Td (management alongside Prowlarr, Jackett, and FlareSolverr. It runs locally on the machine hosting your download) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 725.89 Td (stack \(or on localhost\) and persists configuration, cached snapshots, and audit history in a single portable SQLite) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 711.89 Td (database.) Tj ET Q
+q 0.60 w 0.140 0.170 0.220 rg 48.00 675.89 499.28 18.00 re f Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 54.00 681.89 Td (Component) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 204.00 681.89 Td (Role) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 439.00 681.89 Td (Default Port / Path) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 657.39 499.28 18.50 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 663.89 Td (prowlarr_companion.py) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 663.89 Td (FastAPI server, API clients, monitors, lifecycle handler) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 439.00 663.89 Td (127.0.0.1:8787) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 627.39 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 645.39 Td (db.py) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 645.39 Td (SQLite WAL storage layer and automatic schema) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 633.89 Td (migration) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 439.00 645.39 Td (data/prowlarr_companion.db) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 597.39 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 615.39 Td (static/*) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 615.39 Td (Self-contained dark HTML5/CSS/JS dashboard \(zero) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 603.89 Td (CDNs\)) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 439.00 615.39 Td (/static/*) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 578.89 499.28 18.50 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 585.39 Td (start.bat) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 585.39 Td (Windows launcher with Python discovery & pip bootstrap) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 439.00 585.39 Td (Project root) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 560.39 499.28 18.50 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 566.89 Td (logs/) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 566.89 Td (Timestamped daily logs \(pruned after 2 days\)) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 439.00 566.89 Td (logs/prowlarr_companion_*.log) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 538.39 Td (2. Requirements & Installation) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 532.39 499.28 1.50 re f Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 516.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 516.39 Td (Python:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 97.12 516.39 Td ( Python 3.10 or newer \(Windows 10/11 Pro recommended when using start.bat\).) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 500.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 500.39 Td (qBittorrent:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 112.68 500.39 Td ( WebUI enabled under Tools -> Options -> Web UI. Enable Torrent Queueing under Options -> BitTorrent) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 486.89 Td (to use queue priority reordering.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 470.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 470.89 Td (Optional Indexers:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 143.00 470.89 Td ( Prowlarr \(API v1\), Jackett \(Torznab API v2.0\), and FlareSolverr.) Tj ET Q
+q 0.180 0.280 0.420 rg BT /F2 11.50 Tf 48.00 448.89 Td (Starting the Application) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 433.89 Td (Double-click start.bat on Windows, or launch directly from PowerShell or a terminal:) Tj ET Q
+q 0.60 w 0.940 0.950 0.970 rg 0.820 0.850 0.890 RG 48.00 353.89 499.28 66.00 re B Q
+q 0.120 0.160 0.220 rg BT /F3 8.80 Tf 58.00 405.89 Td (python prowlarr_companion.py) Tj ET Q
+q 0.120 0.160 0.220 rg BT /F3 8.80 Tf 58.00 392.89 Td (# Optional headless mode \(do not open browser automatically\):) Tj ET Q
+q 0.120 0.160 0.220 rg BT /F3 8.80 Tf 58.00 379.89 Td ($env:PROWLARR_COMPANION_NO_BROWSER = "1") Tj ET Q
+q 0.120 0.160 0.220 rg BT /F3 8.80 Tf 58.00 366.89 Td (python prowlarr_companion.py) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 339.89 Td (Both start.bat and prowlarr_companion.py automatically verify and install missing dependencies \(fastapi, uvicorn,) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 325.89 Td (httpx\) from requirements.txt. start.bat skips Microsoft Store WindowsApps Python stubs and logs launcher output) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 311.89 Td (to logs/launcher.log.) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 279.89 Td (3. Configuration & Service Connections) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 273.89 499.28 1.50 re f Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 257.89 Td (Open http://127.0.0.1:8787 and select Settings in the left sidebar. Every connection card includes a live Test) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 243.89 Td (button that validates reachability before saving to SQLite.) Tj ET Q
+q 0.60 w 0.140 0.170 0.220 rg 48.00 207.89 499.28 18.00 re f Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 54.00 213.89 Td (Service) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 159.00 213.89 Td (Required Fields) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 277.00 213.89 Td (Default URL) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 399.00 213.89 Td (Notes) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 177.89 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 195.89 Td (qBittorrent WebUI) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 159.00 195.89 Td (URL \(user/pass optional\)) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 277.00 195.89 Td (http://127.0.0.1:8080) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 195.89 Td (Supports v5.x stop/start and v4.x) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 184.39 Td (pause/resume APIs) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 147.89 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 165.89 Td (Prowlarr API) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 159.00 165.89 Td (URL + API Key) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 277.00 165.89 Td (http://127.0.0.1:9696) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 165.89 Td (Health status, indexer sync, search &) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 154.39 Td (grab) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 117.89 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 135.89 Td (Jackett API) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 159.00 135.89 Td (URL + API Key) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 277.00 135.89 Td (http://127.0.0.1:9117) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 135.89 Td (Torznab search, stalled lookup &) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 124.39 Td (sidebar health) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 87.89 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 105.89 Td (FlareSolverr) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 159.00 105.89 Td (Address URL) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 277.00 105.89 Td (http://127.0.0.1:8191) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 105.89 Td (Status-only health monitoring & test) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 399.00 94.39 Td (button) Tj ET Q
+q 0.820 0.850 0.890 RG 0.6 w 48.00 38.00 499.28 0.5 re S Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 48.00 25.00 Td (Local-First Privacy | Connects only to configured endpoints) Tj ET Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 506.96 25.00 Td (Page 2 of 5) Tj ET Q
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 8181 >>
+stream
+q 0.60 w 0.820 0.850 0.890 RG 48.00 805.89 499.28 0.75 re S Q
+q 0.350 0.400 0.480 rg BT /F2 8.50 Tf 48.00 811.89 Td (Prowlarr_Companion v1.0.0 - User Manual) Tj ET Q
+q 0.80 w 1.000 0.970 0.920 rg 0.960 0.510 0.130 RG 48.00 730.39 499.28 61.50 re B Q
+q 0.680 0.310 0.040 rg BT /F2 9.00 Tf 58.00 777.89 Td (Secret Handling) Tj ET Q
+q 0.200 0.180 0.140 rg BT /F1 9.00 Tf 58.00 764.89 Td (Passwords and API keys are stored only in your local SQLite database \(data/prowlarr_companion.db\), never returned) Tj ET Q
+q 0.200 0.180 0.140 rg BT /F1 9.00 Tf 58.00 752.39 Td (by /api/config, and never written to log files or activity history. Leave password/API key fields blank in Settings to) Tj ET Q
+q 0.200 0.180 0.140 rg BT /F1 9.00 Tf 58.00 739.89 Td (keep previously saved values.) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 708.39 Td (4. Dashboard Views & Daily Operations) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 702.39 499.28 1.50 re f Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 686.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 686.39 Td (Torrents:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 103.50 686.39 Td ( Live KPI summary, state filter tabs \(Active & DL, All, Downloading, Stalled, Seeding, Paused, Error\),) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 672.89 Td (category filter, sorting \(State & Seeds, Queue #, Seeds, DL/UL Speed, Progress, Ratio, ETA, Size, Name\), single &) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 659.39 Td (bulk controls \(Top, Resume, Pause, Recheck, Find, Remove\), and a Queue # column.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 643.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 643.39 Td (QBT Cleaner:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 122.25 643.39 Td ( Age-based torrent cleanup plus per-category incomplete & download folder scanning for orphaned) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 629.89 Td (.part/.parts files, untracked old downloads, and empty subfolders.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 613.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 613.89 Td (Indexer Search:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 132.23 613.89 Td ( Unified search across Prowlarr and Jackett \(All, Prowlarr only, or Jackett only\), deduplicated by) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 600.39 Td (normalised title and 50 MiB size bucket, sorted by seeders, with 1-click Grab.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 584.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 584.39 Td (Indexers:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 103.90 584.39 Td ( Displays synced Prowlarr indexers with protocol, health badge \(Healthy, Failing, Disabled\), and last UTC) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 570.89 Td (sync timestamp.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 554.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 554.89 Td (Activity Log:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 120.66 554.89 Td ( Displays SQLite database statistics and recent sanitised actions \(config updates, torrent controls,) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 541.39 Td (queue prioritisation, stalled checks, grabs, replacements, and trims\).) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 525.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 525.39 Td (Settings:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 103.10 525.39 Td ( Manage service APIs, connection tests, Stalled Download Monitor, QBT Cleaner protection, Safe) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 511.89 Td (Auto-Trim, polling interval, and optional LAN binding.) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 485.89 Td (5. Queue Prioritisation & Stalled Download Monitor) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 479.89 499.28 1.50 re f Q
+q 0.180 0.280 0.420 rg BT /F2 11.50 Tf 48.00 457.89 Td (Smart Queue Prioritisation) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 442.89 Td (Click Prioritise Queue on the Torrents page \(or keep Auto-prioritise queue enabled in Settings\) to reorder) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 428.89 Td (qBittorrent's queue automatically. Rankings follow two strict rules:) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 406.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 406.89 Td (Rule 1 - Active Above Inactive:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 200.46 406.89 Td ( Active transferring torrents \(DL or UL speed > 0\) rank strictly above queued) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 393.39 Td (downloading, stalled, and paused/error torrents.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 377.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 377.39 Td (Rule 2 - Higher Seeds First:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 186.49 377.39 Td ( Within each tier, torrents with higher max\(num_seeds, num_complete\) receive higher) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 363.89 Td (queue priority \(tie-breaking on connected seeds, DL speed, and progress\).) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 347.89 Td (If qBittorrent Torrent Queueing is disabled, qBittorrent returns HTTP 409 Conflict and the dashboard displays a) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 333.89 Td (clear prompt to enable Options -> BitTorrent -> Torrent Queueing. Reordering is skipped when the current queue) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 319.89 Td (order already matches the desired order.) Tj ET Q
+q 0.180 0.280 0.420 rg BT /F2 11.50 Tf 48.00 291.89 Td (Stalled Download Monitor \(Prowlarr + Jackett\)) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 276.89 Td (The background monitor runs every X minutes \(default 15 minutes\) and can also be triggered on demand with) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 262.89 Td (Check Stalled Now. For each stalled torrent older than the configured minimum age:) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 240.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 240.89 Td (Force Recheck:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 132.63 240.89 Td ( Optionally triggers qBittorrent Force Recheck with a per-hash cooldown matching the monitor) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 227.39 Td (interval.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 211.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 211.39 Td (Alternative Lookup:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 149.78 211.39 Td ( Searches Prowlarr and Jackett for replacements meeting the minimum seeder threshold.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 195.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 195.39 Td (Resolution & Size Matching:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 187.29 195.39 Td ( Requires matching resolution \(2160p/4K, 1080p, 720p, 576p, 480p when present\) and) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 181.89 Td (size within 0.4x to 2.0x of the stalled torrent.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 165.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 165.89 Td (Grab & Replace:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 133.43 165.89 Td ( After a successful replacement grab \(manual Grab & Replace or optional Auto-Grab\), the original) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 152.39 Td (stalled torrent and its partial files are deleted from qBittorrent and logged in action_history.) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 126.39 Td (6. QBT Cleaner & Orphaned Disk Trimmer) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 120.39 499.28 1.50 re f Q
+q 0.180 0.280 0.420 rg BT /F2 11.50 Tf 48.00 98.39 Td (Age-Based Torrent Preview & Batch Removal) Tj ET Q
+q 0.820 0.850 0.890 RG 0.6 w 48.00 38.00 499.28 0.5 re S Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 48.00 25.00 Td (Local-First Privacy | Connects only to configured endpoints) Tj ET Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 506.96 25.00 Td (Page 3 of 5) Tj ET Q
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 8273 >>
+stream
+q 0.60 w 0.820 0.850 0.890 RG 48.00 805.89 499.28 0.75 re S Q
+q 0.350 0.400 0.480 rg BT /F2 8.50 Tf 48.00 811.89 Td (Prowlarr_Companion v1.0.0 - User Manual) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 785.89 Td (Choose Within the last X days or Older than X days \(decimal days supported\), click Fetch & Preview, inspect) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 771.89 Td (matched torrents with metric SI sizes \(kB/MB/GB/TB\), select or deselect rows, and confirm deletion. Removals) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 757.89 Td (are sent in safe batches of 50 hashes.) Tj ET Q
+q 0.180 0.280 0.420 rg BT /F2 11.50 Tf 48.00 729.89 Td (Per-Category Incomplete Folders & Orphaned Item Trimmer) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 714.89 Td (The disk scanner automatically discovers qBittorrent's per-category incomplete folders \(download_path and) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 700.89 Td (temp_path/<category>\), global incomplete temp_path, and category save paths, plus any custom paths separated) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 686.89 Td (by semicolons.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 664.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 664.89 Td (.part / .parts Files:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 148.19 664.89 Td ( Finds leftover part files of any age while skipping filenames containing active torrent hashes.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 648.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 648.89 Td (Old Incomplete Downloads:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 183.70 648.89 Td ( Optionally flags untracked files and folders older than Days \(X\) strictly inside) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 635.39 Td (per-category incomplete folders.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 619.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 619.39 Td (Empty Subfolders:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 144.60 619.39 Td ( Detects orphaned nested empty subfolders top-down across category download and incomplete) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 605.89 Td (folders.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 589.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 589.89 Td (Safety Guards:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 128.64 589.89 Td ( Active torrent hashes, active content_path overlaps, symlinks, category root folders, and paths) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 576.39 Td (outside discovered/custom roots are strictly protected and rejected server-side.) Tj ET Q
+q 0.180 0.280 0.420 rg BT /F2 11.50 Tf 48.00 554.39 Td (Protected Categories & Scheduled Safe Auto-Trim) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 539.39 Td (List comma-separated category names under Protected Categories \(e.g. keep, private\) to exclude both completed) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 525.39 Td (and incomplete folders from previews, scans, and trims. Optional Safe Auto-Trim \(disabled by default, 1-168 hour) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.80 Tf 48.00 511.39 Td (interval\) trims ONLY orphaned .part/.parts files and empty subfolders.) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 479.39 Td (7. Database, Logging, Lifecycle & Network Options) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 473.39 499.28 1.50 re f Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 457.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 457.39 Td (SQLite Tables:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 130.23 457.39 Td ( settings \(API keys, intervals, cleaner & monitor prefs\), torrents_info \(synced snapshot with priority) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 443.89 Td (column\), prowlarr_indexers \(health snapshot\), and action_history \(30-day rolling audit log\).) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 427.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 427.89 Td (Portable Storage:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 139.81 427.89 Td ( data/ and logs/ remain relative to the project folder so the app runs cleanly from any directory or) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 414.39 Td (synced drive.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 398.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 398.39 Td (Single-Instance & Tab Reuse:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 193.28 398.39 Td ( When launched while already running, the new instance waits up to 6 s for in-flight) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 384.89 Td (requests, sends a token-authenticated loopback shutdown request to the previous instance, and reuses your open) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 371.39 Td (browser tab if it polled within the last 15 seconds.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 355.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 355.39 Td (Network Binding:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 139.01 355.39 Td ( Defaults to 127.0.0.1. Enable Allow LAN access \(0.0.0.0\) in Settings and restart to access from) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 341.89 Td (your local network. Environment variables PROWLARR_COMPANION_HOST, PROWLARR_COMPANION_PORT, and) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 328.39 Td (PROWLARR_COMPANION_NO_BROWSER=1 override defaults.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 312.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 312.39 Td (Windows Console Output:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 176.12 312.39 Td ( Automatically enables Windows Virtual Terminal Processing for ANSI colours and falls) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 298.89 Td (back to plain text when unsupported.) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 272.89 Td (8. Security, Privacy & Code Signing Policy) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 266.89 499.28 1.50 re f Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 250.89 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 250.89 Td (Local-First Privacy:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 151.78 250.89 Td ( Zero external telemetry, analytics, or CDNs. The application communicates solely with your) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 237.39 Td (configured qBittorrent, Prowlarr, Jackett, and FlareSolverr instances.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 221.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 221.39 Td (Hardened Endpoints:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 154.17 221.39 Td ( Strict http/https URL validation, hex-hash regex validation, parameterised SQLite queries,) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 207.89 Td (constant-time shutdown token verification, loopback-only shutdown endpoint, and XSS-safe textContent DOM) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 194.39 Td (rendering.) Tj ET Q
+q 0.960 0.510 0.130 rg BT /F2 10.00 Tf 52.00 178.39 Td (*) Tj ET Q
+q 0.120 0.150 0.200 rg BT /F2 9.50 Tf 62.00 178.39 Td (Code Signing Policy:) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 155.37 178.39 Td ( Free code signing provided by SignPath.io, certificate by SignPath Foundation. Committers,) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 9.50 Tf 62.00 164.89 Td (reviewers, and approvers: Jaco Smit \(@jacosmitza\). License: MIT.) Tj ET Q
+q 0.80 w 1.000 0.970 0.920 rg 0.960 0.510 0.130 RG 48.00 105.89 499.28 49.00 re B Q
+q 0.680 0.310 0.040 rg BT /F2 9.00 Tf 58.00 140.89 Td (Privacy Statement) Tj ET Q
+q 0.200 0.180 0.140 rg BT /F1 9.00 Tf 58.00 127.89 Td (This program will not transfer any information to other networked systems unless specifically requested by the user or) Tj ET Q
+q 0.200 0.180 0.140 rg BT /F1 9.00 Tf 58.00 115.39 Td (the person installing or operating it.) Tj ET Q
+q 0.820 0.850 0.890 RG 0.6 w 48.00 38.00 499.28 0.5 re S Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 48.00 25.00 Td (Local-First Privacy | Connects only to configured endpoints) Tj ET Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 506.96 25.00 Td (Page 4 of 5) Tj ET Q
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 4194 >>
+stream
+q 0.60 w 0.820 0.850 0.890 RG 48.00 805.89 499.28 0.75 re S Q
+q 0.350 0.400 0.480 rg BT /F2 8.50 Tf 48.00 811.89 Td (Prowlarr_Companion v1.0.0 - User Manual) Tj ET Q
+q 0.100 0.120 0.150 rg BT /F2 15.00 Tf 48.00 775.89 Td (9. Troubleshooting Reference) Tj ET Q
+q 0.60 w 0.960 0.510 0.130 rg 48.00 769.89 499.28 1.50 re f Q
+q 0.60 w 0.140 0.170 0.220 rg 48.00 739.89 499.28 18.00 re f Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 54.00 745.89 Td (Symptom) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 204.00 745.89 Td (Likely Cause) Tj ET Q
+q 0.980 0.980 0.990 rg BT /F2 8.80 Tf 359.00 745.89 Td (Resolution) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 698.39 499.28 41.50 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 727.89 Td (App stops immediately on Windows) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 727.89 Td (WindowsApps Python stub matched) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 716.39 Td (first) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 727.89 Td (Launch via start.bat, which skips) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 716.39 Td (WindowsApps stubs and logs to) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 704.89 Td (logs/launcher.log.) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 668.39 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 686.39 Td (HTTP 409 on Prioritise Queue) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 686.39 Td (Torrent Queueing disabled in) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 674.89 Td (qBittorrent) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 686.39 Td (Enable Options -> BitTorrent -> Torrent) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 674.89 Td (Queueing in qBittorrent WebUI.) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 638.39 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 656.39 Td (qBittorrent shows Offline \(cache\)) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 656.39 Td (qBittorrent unreachable or bad) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 644.89 Td (credentials) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 656.39 Td (Verify URL, username/password, and TLS) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 644.89 Td (toggle in Settings -> Test qBittorrent.) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 608.39 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 626.39 Td (Duplicate browser tab not opening) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 626.39 Td (Existing tab was active \(<15 s ago\)) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 626.39 Td (Expected behaviour: existing tab reconnects) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 614.89 Td (automatically to the new session.) Tj ET Q
+q 0.40 w 0.970 0.980 0.990 rg 0.860 0.880 0.910 RG 48.00 566.89 499.28 41.50 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 596.39 Td (Raw ANSI codes in cmd.exe) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 596.39 Td (Older Windows console host) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 596.39 Td (Ensure you are running v1.0.0+;) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 584.89 Td (_enable_windows_ansi\(\) auto-detects VT) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 573.39 Td (support.) Tj ET Q
+q 0.40 w 1.000 1.000 1.000 rg 0.860 0.880 0.910 RG 48.00 536.89 499.28 30.00 re B Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 54.00 554.89 Td (OneDrive DB conflict copies) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 554.89 Td (Running app simultaneously on two) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 204.00 543.39 Td (PCs) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 554.89 Td (Run only on your media server; keep the latest) Tj ET Q
+q 0.160 0.190 0.240 rg BT /F1 8.60 Tf 359.00 543.39 Td (DB as prowlarr_companion.db.) Tj ET Q
+q 0.820 0.850 0.890 RG 0.6 w 48.00 38.00 499.28 0.5 re S Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 48.00 25.00 Td (Local-First Privacy | Connects only to configured endpoints) Tj ET Q
+q 0.400 0.450 0.520 rg BT /F1 8.0 Tf 506.96 25.00 Td (Page 5 of 5) Tj ET Q
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 14 0 R >>
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000148 00000 n 
+0000000245 00000 n 
+0000000347 00000 n 
+0000000442 00000 n 
+0000003510 00000 n 
+0000003662 00000 n 
+0000012295 00000 n 
+0000012447 00000 n 
+0000020681 00000 n 
+0000020835 00000 n 
+0000029161 00000 n 
+0000029315 00000 n 
+0000033562 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R >>
+startxref
+33716
+%%EOF
