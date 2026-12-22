@@ -1,0 +1,646 @@
+<!--
+  Author: Jaco Smit & Google Gemini
+  Date: 2026-12-22
+  Description: Prowlarr Companion - Unified Radarr-style local HTML5 web dashboard for active torrent and indexer management.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Prowlarr Companion — Torrent &amp; Indexer Manager</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f58220'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='19' font-weight='900' fill='%231a1a1a'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css?v=1.0.0-20261222r3">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div class="app-shell">
+    <!-- Unified Radarr-Style Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span class="brand-logo" aria-hidden="true">P</span>
+        <div>
+          <span class="brand-text">Prowlarr</span>
+          <span class="brand-sub">Companion <span id="versionBadge">v1.0.0</span></span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary sections">
+        <div class="nav-section-label">Torrents &amp; Indexers</div>
+        <button class="sidebar-item nav-item active" data-view="torrents" type="button" aria-current="page">
+          <span>Torrents</span>
+          <span id="navBadgeActive" class="sidebar-count nav-badge">0</span>
+        </button>
+        <button class="sidebar-item nav-item" data-view="cleaner" type="button">
+          <span>QBT Cleaner</span>
+          <span id="navBadgeCleaner" class="sidebar-count nav-badge">0</span>
+        </button>
+        <button class="sidebar-item nav-item" data-view="search" type="button">
+          <span>Indexer Search</span>
+        </button>
+        <button class="sidebar-item nav-item" data-view="indexers" type="button">
+          <span>Indexers</span>
+          <span id="navBadgeIndexers" class="sidebar-count nav-badge">0</span>
+        </button>
+
+        <div class="nav-section-label">System</div>
+        <button class="sidebar-item nav-item" data-view="activity" type="button">
+          <span>Activity Log</span>
+        </button>
+        <button class="sidebar-item nav-item" data-view="settings" type="button">
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Windows 10/11 Pro &bull; Local-First</span>
+        <div class="sidebar-footer-links">
+          <button type="button" class="link-btn" id="openAboutBtn">About / Privacy</button>
+          <a href="https://ko-fi.com/mrdiealotza" target="_blank" rel="noopener noreferrer">Donate</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-col">
+      <!-- Unified Radarr-Style Sticky Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-search-wrap">
+          <input id="globalSearchInput" type="search" placeholder="Filter torrents, cleaner items, indexers, activity, or search releases..." aria-label="Global filter and search">
+        </div>
+        <div class="topbar-actions">
+          <div class="speed-pills" aria-label="Global transfer speeds">
+            <span id="topDlSpeed" class="badge badge-drive">↓ 0 B/s</span>
+            <span id="topUlSpeed" class="badge badge-online">↑ 0 B/s</span>
+          </div>
+          <label class="toggle-label" title="Toggle automatic polling">
+            <input id="autoRefreshToggle" type="checkbox" checked>
+            <span>Auto</span>
+          </label>
+          <button id="btnRefresh" class="btn btn-accent" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <!-- Compact Live Status Ribbon (Radarr Companion Style) -->
+      <section class="status-strip" aria-label="Service status" aria-live="polite">
+        <span id="sideQbStatus" class="badge badge-drive">qBittorrent: Checking…</span>
+        <span id="sideProwlarrStatus" class="badge badge-drive">Prowlarr: Checking…</span>
+        <span id="sideJackettStatus" class="badge badge-drive">Jackett: Not Configured</span>
+        <span id="sideFlareStatus" class="badge badge-drive">FlareSolverr: Not Configured</span>
+        <span id="sideDbStatus" class="badge badge-drive">SQLite: Ready</span>
+        <button type="button" id="sideStalledStatus" class="badge-btn badge-drive" title="Click to run a stalled download check now">Stalled Monitor: Idle</button>
+      </section>
+
+      <main id="mainContent" class="main-content">
+        <div class="page-heading">
+          <h1 id="pageTitle">Torrents</h1>
+          <div id="torrentsHeadingActions" class="heading-actions">
+            <button id="btnAutoPrioritize" class="btn btn-secondary btn-sm" type="button" title="Move active torrents above inactive and rank higher seeds first">Prioritise Queue</button>
+            <button id="btnCheckStalled" class="btn btn-primary btn-sm" type="button" title="Run stalled check &amp; Prowlarr/Jackett lookup now">Check Stalled Now</button>
+          </div>
+        </div>
+        <section id="alertBanner" class="alert-banner hidden" role="alert"></section>
+
+        <!-- VIEW 1: TORRENTS -->
+        <section id="view-torrents" class="view-section">
+          <div id="stalledStatusStrip" class="job-banner" aria-live="polite">
+            <div class="job-row">
+              <span><strong style="color:var(--accent);">Stalled Monitor:</strong> <span id="stalledStatusText">Every 15 min (Prowlarr + Jackett)</span></span>
+              <button id="btnToggleStalledPanel" class="btn btn-sm btn-secondary hidden" type="button">Hide Results</button>
+            </div>
+          </div>
+
+          <div id="stalledResultsPanel" class="panel table-wrap hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-torrent">Stalled Torrent</th>
+                  <th class="col-state">Rechecked</th>
+                  <th class="col-torrent">Best Alternative (Prowlarr / Jackett)</th>
+                  <th class="col-num">Seeders</th>
+                  <th class="col-actions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="stalledResultsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="kpi-strip" aria-label="Torrent counts and transfer stats">
+            <article class="kpi-card">
+              <span class="kpi-label">Active</span>
+              <strong id="kpiActive" class="kpi-value">0</strong>
+              <span id="kpiTotal" class="kpi-sub">0 total</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Downloading</span>
+              <strong id="kpiDownloading" class="kpi-value accent-cyan">0</strong>
+              <span id="kpiStalled" class="kpi-sub accent-amber">0 stalled</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Seeding</span>
+              <strong id="kpiSeeding" class="kpi-value accent-green">0</strong>
+              <span id="kpiPaused" class="kpi-sub">0 paused</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Session DL</span>
+              <strong id="kpiDlData" class="kpi-value accent-cyan">0 B</strong>
+              <span id="kpiDlSpeed" class="kpi-sub">0 B/s</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Session UL</span>
+              <strong id="kpiUlData" class="kpi-value accent-green">0 B</strong>
+              <span id="kpiUlSpeed" class="kpi-sub">0 B/s</span>
+            </article>
+          </div>
+
+          <div class="results-bar torrents-filter-bar">
+            <nav class="tab-bar filter-tabs" aria-label="Torrent state filters">
+              <button class="tab-btn filter-btn active" data-filter="active_or_dl" type="button">Active &amp; DL</button>
+              <button class="tab-btn filter-btn" data-filter="all" type="button">All</button>
+              <button class="tab-btn filter-btn" data-filter="downloading" type="button">Downloading</button>
+              <button class="tab-btn filter-btn" data-filter="stalled" type="button">Stalled</button>
+              <button class="tab-btn filter-btn" data-filter="seeding" type="button">Seeding</button>
+              <button class="tab-btn filter-btn" data-filter="paused" type="button">Paused</button>
+              <button class="tab-btn filter-btn" data-filter="error" type="button">Error</button>
+            </nav>
+
+            <div class="toolbar-controls">
+              <input id="searchInput" class="input hidden" type="search" placeholder="Filter by name, category, tag…" aria-label="Filter torrents" tabindex="-1">
+              <select id="categorySelect" class="select" aria-label="Filter by category">
+                <option value="">All categories</option>
+              </select>
+              <select id="sortSelect" class="select" aria-label="Sort torrents">
+                <option value="state">Sort: State &amp; Seeds</option>
+                <option value="priority">Sort: Queue #</option>
+                <option value="seeds">Sort: Seeds</option>
+                <option value="dlspeed">Sort: DL Speed</option>
+                <option value="upspeed">Sort: UL Speed</option>
+                <option value="progress">Sort: Progress</option>
+                <option value="ratio">Sort: Ratio</option>
+                <option value="eta">Sort: ETA</option>
+                <option value="size">Sort: Size</option>
+                <option value="name">Sort: Name</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="bulkBar" class="bulk-bar hidden" aria-label="Bulk actions">
+            <span id="bulkCount">0 selected</span>
+            <div class="bulk-actions">
+              <button class="btn btn-sm btn-secondary" data-bulk="resume" type="button">Resume</button>
+              <button class="btn btn-sm btn-secondary" data-bulk="pause" type="button">Pause</button>
+              <button class="btn btn-sm btn-secondary" data-bulk="recheck" type="button">Recheck</button>
+              <button class="btn btn-sm btn-secondary" data-bulk="top_prio" type="button">Top Prio</button>
+              <button class="btn btn-sm btn-secondary" data-bulk="bottom_prio" type="button">Bottom Prio</button>
+              <button class="btn btn-sm btn-danger" data-bulk="delete" type="button">Remove…</button>
+              <button id="btnClearSelection" class="btn btn-sm btn-ghost" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="panel table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input id="selectAllCheckbox" type="checkbox" aria-label="Select all visible torrents"></th>
+                  <th class="col-prio">#</th>
+                  <th class="col-torrent">Torrent</th>
+                  <th class="col-state">State</th>
+                  <th class="col-progress">Progress</th>
+                  <th class="col-num">Speed (DL / UL)</th>
+                  <th class="col-num">ETA &amp; Ratio</th>
+                  <th class="col-num">Seeds / Peers</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="torrentTableBody">
+                <tr><td colspan="9" class="empty-cell">Loading torrents…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 1B: QBT CLEANER -->
+        <section id="view-cleaner" class="view-section hidden">
+          <div class="panel">
+            <header class="card-header">
+              <h2>Torrent Age &amp; Category Cleaner</h2>
+              <span class="badge-note">Protected categories are automatically skipped</span>
+            </header>
+            <div class="card-body">
+              <form id="cleanerForm" class="cleaner-form-stack">
+                <div class="cleaner-fields-row">
+                  <label class="field">
+                    <span>Match torrents added</span>
+                    <select id="cleanerModeSelect" class="select">
+                      <option value="within_last">Within the last X days</option>
+                      <option value="older_than">Older than X days</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Days (X)</span>
+                    <input id="cleanerDaysInput" class="input" type="number" min="0" max="3650" step="0.5" value="7" required>
+                  </label>
+                  <label class="field">
+                    <span>Protected categories (comma-separated)</span>
+                    <input id="cleanerProtectedCats" class="input" type="text" placeholder="e.g. keep, private">
+                  </label>
+                  <button id="btnCleanerFetch" class="btn btn-primary" type="submit">Fetch &amp; Preview</button>
+                </div>
+                <label class="checkbox-row danger-check">
+                  <input id="cleanerDeleteFiles" type="checkbox" checked>
+                  <span>Also delete downloaded files from disk</span>
+                </label>
+              </form>
+            </div>
+          </div>
+
+          <div class="sub-toolbar">
+            <div class="toolbar-controls">
+              <button id="btnCleanerSelectAll" class="btn btn-sm btn-secondary" type="button">Select All</button>
+              <button id="btnCleanerDeselectAll" class="btn btn-sm btn-secondary" type="button">Deselect All</button>
+              <span id="cleanerSummary" class="muted-note">No torrents loaded yet. Click 'Fetch &amp; Preview' to begin.</span>
+            </div>
+            <button id="btnCleanerDelete" class="btn btn-danger" type="button">Delete Selected</button>
+          </div>
+
+          <div class="panel table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input id="cleanerSelectAllCb" type="checkbox" aria-label="Select all matched torrents"></th>
+                  <th>Torrent Name</th>
+                  <th>Added Date</th>
+                  <th>Age (days)</th>
+                  <th>Size (SI)</th>
+                  <th>State</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody id="cleanerTableBody">
+                <tr><td colspan="7" class="empty-cell">Click "Fetch &amp; Preview" to inspect torrents by added date.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Orphaned Incomplete Downloads & .part / .parts Trimmer -->
+          <div class="panel">
+            <header class="card-header">
+              <h2>Incomplete Folders: Old Downloads &amp; .part / .parts Trimmer</h2>
+              <span class="badge-note">Active torrent hashes &amp; paths are automatically skipped</span>
+            </header>
+            <div class="card-body">
+              <form id="partsScanForm" class="search-form">
+                <input id="partsExtraPaths" class="input" type="text" placeholder="Optional extra folder path(s), separated by ; (per-category incomplete folders are scanned automatically)">
+                <button id="btnPartsScan" class="btn btn-primary" type="submit">Scan Incomplete Folders</button>
+              </form>
+              <label class="checkbox-row">
+                <input id="partsIncludeOld" type="checkbox" checked>
+                <span>Also include orphaned old download files/folders older than Days (X) above in per-category incomplete folders</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="partsIncludeEmpty" type="checkbox" checked>
+                <span>Also include orphaned empty subfolders in category download folders</span>
+              </label>
+              <p id="partsDirsSummary" class="muted-note">Scans qBittorrent per-category incomplete &amp; download folders for leftover .part/.parts files, untracked old downloads, and orphaned empty subfolders.</p>
+            </div>
+          </div>
+
+          <div class="sub-toolbar">
+            <div class="toolbar-controls">
+              <button id="btnPartsSelectAll" class="btn btn-sm btn-secondary" type="button">Select All</button>
+              <button id="btnPartsDeselectAll" class="btn btn-sm btn-secondary" type="button">Deselect All</button>
+              <span id="partsSummary" class="muted-note">No scan run yet.</span>
+            </div>
+            <button id="btnPartsTrim" class="btn btn-danger" type="button">Trim Selected Items</button>
+          </div>
+
+          <div class="panel table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="col-check"><input id="partsSelectAllCb" type="checkbox" aria-label="Select all orphaned items"></th>
+                  <th>Item Name</th>
+                  <th>Type</th>
+                  <th>Category Folder</th>
+                  <th>Age (days)</th>
+                  <th>Modified</th>
+                  <th>Size (SI)</th>
+                </tr>
+              </thead>
+              <tbody id="partsTableBody">
+                <tr><td colspan="7" class="empty-cell">Click "Scan Incomplete Folders" to find leftover .part/.parts files and old untracked downloads.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 2: UNIFIED INDEXER SEARCH (PROWLARR + JACKETT) -->
+        <section id="view-search" class="view-section hidden">
+          <div class="panel card-pad">
+            <form id="prowlarrSearchForm" class="search-form">
+              <select id="searchSourceSelect" class="select" aria-label="Search source">
+                <option value="all">All (Prowlarr + Jackett)</option>
+                <option value="prowlarr">Prowlarr only</option>
+                <option value="jackett">Jackett only</option>
+              </select>
+              <input id="prowlarrQueryInput" class="input" type="search" placeholder="Search releases across configured Prowlarr &amp; Jackett indexers…" required minlength="2">
+              <button id="btnRunProwlarrSearch" class="btn btn-primary" type="submit">Search Indexers</button>
+            </form>
+            <p id="prowlarrSearchStatus" class="muted-note">Searches Prowlarr and Jackett together (deduplicated by title &amp; size) with 1-click Grab into qBittorrent.</p>
+          </div>
+
+          <div class="panel table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Release Title</th>
+                  <th>Source</th>
+                  <th>Indexer</th>
+                  <th>Size</th>
+                  <th>Seeders / Leechers</th>
+                  <th class="col-actions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="prowlarrResultsBody">
+                <tr><td colspan="6" class="empty-cell">No search run yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 3: INDEXERS -->
+        <section id="view-indexers" class="view-section hidden">
+          <div class="panel table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Indexer</th>
+                  <th>Protocol</th>
+                  <th>Status</th>
+                  <th>Last Synced (UTC)</th>
+                </tr>
+              </thead>
+              <tbody id="dbIndexersBody">
+                <tr><td colspan="4" class="empty-cell">No Prowlarr indexers synced yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ACTIVITY (SQLITE) -->
+        <section id="view-activity" class="view-section hidden">
+          <div class="panel card-pad">
+            <p id="dbStatsSummary" class="muted-note">Loading SQLite database statistics…</p>
+          </div>
+          <div class="panel table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Source</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dbHistoryBody">
+                <tr><td colspan="6" class="empty-cell">No activity recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS (RADARR-STYLE CARDS) -->
+        <section id="view-settings" class="view-section hidden">
+          <form id="settingsForm" class="settings-grid">
+            <article class="panel settings-card">
+              <header class="card-header">
+                <h2>qBittorrent WebUI</h2>
+                <span id="qbTestBadge" class="badge-note">SQLite-backed</span>
+              </header>
+              <div class="card-body">
+                <label class="field">
+                  <span>WebUI URL</span>
+                  <input id="cfgQbUrl" class="input" type="url" placeholder="http://127.0.0.1:8080" required>
+                </label>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Username</span>
+                    <input id="cfgQbUser" class="input" type="text" autocomplete="username" placeholder="Optional if localhost auth bypassed">
+                  </label>
+                  <label class="field">
+                    <span>Password</span>
+                    <input id="cfgQbPass" class="input" type="password" autocomplete="current-password" placeholder="Leave blank to keep saved">
+                  </label>
+                </div>
+                <label class="checkbox-row">
+                  <input id="cfgQbVerifySsl" type="checkbox" checked>
+                  <span>Verify TLS/SSL certificate</span>
+                </label>
+                <div class="card-actions">
+                  <button id="btnTestQb" class="btn btn-secondary" type="button">Test qBittorrent</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel settings-card">
+              <header class="card-header">
+                <h2>Prowlarr API</h2>
+                <span id="prowlarrTestBadge" class="badge-note">Optional</span>
+              </header>
+              <div class="card-body">
+                <label class="field">
+                  <span>Prowlarr URL</span>
+                  <input id="cfgProwlarrUrl" class="input" type="url" placeholder="http://127.0.0.1:9696">
+                </label>
+                <label class="field">
+                  <span>API Key</span>
+                  <input id="cfgProwlarrKey" class="input" type="password" placeholder="Leave blank to keep saved">
+                </label>
+                <label class="checkbox-row">
+                  <input id="cfgProwlarrVerifySsl" type="checkbox" checked>
+                  <span>Verify TLS/SSL certificate</span>
+                </label>
+                <div class="card-actions">
+                  <button id="btnTestProwlarr" class="btn btn-secondary" type="button">Test Prowlarr</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel settings-card">
+              <header class="card-header">
+                <h2>Jackett API</h2>
+                <span id="jackettTestBadge" class="badge-note">Optional</span>
+              </header>
+              <div class="card-body">
+                <label class="field">
+                  <span>Jackett URL</span>
+                  <input id="cfgJackettUrl" class="input" type="url" placeholder="http://127.0.0.1:9117">
+                </label>
+                <label class="field">
+                  <span>API Key</span>
+                  <input id="cfgJackettKey" class="input" type="password" placeholder="Leave blank to keep saved">
+                </label>
+                <label class="checkbox-row">
+                  <input id="cfgJackettVerifySsl" type="checkbox" checked>
+                  <span>Verify TLS/SSL certificate</span>
+                </label>
+                <div class="card-actions">
+                  <button id="btnTestJackett" class="btn btn-secondary" type="button">Test Jackett</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel settings-card">
+              <header class="card-header">
+                <h2>FlareSolverr</h2>
+                <span id="flareTestBadge" class="badge-note">Optional</span>
+              </header>
+              <div class="card-body">
+                <label class="field">
+                  <span>FlareSolverr Address</span>
+                  <input id="cfgFlareUrl" class="input" type="url" placeholder="http://127.0.0.1:8191">
+                </label>
+                <label class="checkbox-row">
+                  <input id="cfgFlareVerifySsl" type="checkbox" checked>
+                  <span>Verify TLS/SSL certificate</span>
+                </label>
+                <div class="card-actions">
+                  <button id="btnTestFlare" class="btn btn-secondary" type="button">Test FlareSolverr</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel settings-card settings-card-full">
+              <header class="card-header">
+                <h2>Stalled Download Monitor (Prowlarr + Jackett)</h2>
+                <span class="badge-note">Periodic check &amp; recheck</span>
+              </header>
+              <div class="card-body">
+                <label class="checkbox-row">
+                  <input id="cfgStalledEnabled" type="checkbox" checked>
+                  <span>Enable automatic periodic stalled download checks</span>
+                </label>
+                <div class="field-row field-row-3">
+                  <label class="field">
+                    <span>Check interval (minutes, default 15)</span>
+                    <input id="cfgStalledInterval" class="input" type="number" min="1" max="1440" value="15">
+                  </label>
+                  <label class="field">
+                    <span>Minimum stalled torrent age (minutes)</span>
+                    <input id="cfgStalledMinAge" class="input" type="number" min="0" max="10080" value="15">
+                  </label>
+                  <label class="field">
+                    <span>Minimum seeders for alternative</span>
+                    <input id="cfgStalledMinSeeders" class="input" type="number" min="1" max="1000" value="3">
+                  </label>
+                </div>
+                <label class="checkbox-row">
+                  <input id="cfgStalledAutoRecheck" type="checkbox" checked>
+                  <span>Trigger qBittorrent Force Recheck on stalled downloads</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="cfgStalledAutoGrab" type="checkbox">
+                  <span>Auto-grab resolution/size-matched replacement &amp; remove stalled torrent + partial files</span>
+                </label>
+                <label class="checkbox-row">
+                  <input id="cfgStalledAutoPrioritize" type="checkbox" checked>
+                  <span>Auto-prioritise queue (move active torrents above inactive; higher seeds get higher priority)</span>
+                </label>
+              </div>
+            </article>
+
+            <article class="panel settings-card settings-card-full">
+              <header class="card-header">
+                <h2>QBT Cleaner Protection &amp; Safe Auto-Trim</h2>
+                <span class="badge-note">Disk-only safe automation</span>
+              </header>
+              <div class="card-body">
+                <div class="field-row">
+                  <label class="field">
+                    <span>Protected categories (never cleaned or trimmed)</span>
+                    <input id="cfgCleanerProtected" class="input" type="text" placeholder="e.g. keep, private, music">
+                  </label>
+                  <label class="field">
+                    <span>Safe Auto-Trim interval (hours, 1–168)</span>
+                    <input id="cfgAutoTrimHours" class="input" type="number" min="1" max="168" value="6">
+                  </label>
+                </div>
+                <label class="checkbox-row">
+                  <input id="cfgAutoTrimEnabled" type="checkbox">
+                  <span>Enable scheduled Safe Auto-Trim (removes ONLY orphaned .part/.parts files &amp; empty subfolders)</span>
+                </label>
+              </div>
+            </article>
+
+            <article class="panel settings-card settings-card-full">
+              <header class="card-header">
+                <h2>General, Polling &amp; Network</h2>
+              </header>
+              <div class="card-body general-row">
+                <label class="field refresh-field">
+                  <span>Auto-refresh interval (seconds, 2–60)</span>
+                  <input id="cfgRefreshSec" class="input" type="number" min="2" max="60" value="3">
+                </label>
+                <label class="checkbox-row">
+                  <input id="cfgAllowLan" type="checkbox">
+                  <span>Allow LAN access (bind 0.0.0.0 instead of 127.0.0.1 — takes effect on restart)</span>
+                </label>
+                <div class="save-actions">
+                  <button class="btn btn-green" type="submit">Save Changes</button>
+                </div>
+              </div>
+            </article>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal (Radarr Companion Style) -->
+  <dialog id="deleteModal" class="app-dialog modal-sm" closedby="closerequest" aria-labelledby="deleteModalTitle">
+    <div class="modal-header">
+      <h3 id="deleteModalTitle" style="color:var(--red);">Confirm Removal</h3>
+      <button class="btn btn-secondary btn-sm" type="button" data-close="deleteModal">Cancel</button>
+    </div>
+    <div class="modal-body">
+      <p id="deleteSummaryText" style="margin:0;">Remove selected torrent(s) from qBittorrent?</p>
+      <label id="deleteFilesRow" class="checkbox-row danger-check">
+        <input id="deleteFilesCheckbox" type="checkbox">
+        <span>Also permanently delete downloaded files from disk</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" type="button" data-close="deleteModal">Cancel</button>
+      <button id="btnConfirmDelete" class="btn btn-danger" type="button">Remove</button>
+    </div>
+  </dialog>
+
+  <!-- About / Privacy Dialog (Radarr Companion Style) -->
+  <dialog id="aboutModal" class="app-dialog modal-sm" closedby="any" aria-labelledby="aboutModalTitle">
+    <div class="modal-header">
+      <h3 id="aboutModalTitle">About &amp; Privacy</h3>
+      <button class="btn btn-secondary btn-sm" type="button" data-close="aboutModal">Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0; font-size:14px;">
+        <strong>Privacy &amp; Exposure Minimisation:</strong> Prowlarr Companion runs 100% locally on your machine
+        (<code>127.0.0.1:8787</code>), stores settings in a local SQLite database (<code>prowlarr_companion.db</code>),
+        and communicates only with your configured local qBittorrent, Prowlarr, Jackett, and FlareSolverr instances with zero external CDNs or telemetry.
+      </p>
+      <p style="margin:0; font-size:14px;">
+        <strong>AI Assistance Notice:</strong> This application was written and developed with the assistance of Artificial Intelligence (Google Gemini).
+      </p>
+      <p style="margin:0; font-size:14px;">
+        <strong>Support:</strong> If you find this tool helpful, you can support the author via
+        <a href="https://ko-fi.com/mrdiealotza" target="_blank" rel="noopener noreferrer">Donate</a>.
+      </p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/static/app.js?v=1.0.0-20261222r3" defer></script>
+</body>
+</html>
