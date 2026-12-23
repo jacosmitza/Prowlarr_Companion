@@ -4,7 +4,7 @@ Lightweight local web dashboard for monitoring and managing active qBittorrent t
 
 ## Features
 
-- **Unified Radarr-Style Dashboard:** Dark sidebar layout with live global transfer speeds, service status ribbon (qBittorrent, Prowlarr, Jackett, FlareSolverr, SQLite, Stalled Monitor), and views for **Torrents**, **QBT Cleaner**, **Indexer Search**, **Indexers**, **Activity Log**, and **Settings**.
+- **Unified Radarr-Style Dashboard:** Fixed 224 px dark sidebar shell with Prowlarr orange (`#f58220`) accents, sticky 58 px topbar with live global transfer speeds, interactive status ribbon (qBittorrent, Prowlarr, Jackett, FlareSolverr, SQLite, clickable Stalled Monitor pill), `.job-banner` Stalled Monitor strip with bounded scrollable results panel, 5-card KPI strip, underline state filter tabs, balanced Steel Blue / Green / Orange button hierarchy, symmetrical QBT Cleaner & 3-column Settings grids, and views for **Torrents**, **QBT Cleaner**, **Indexer Search**, **Indexers**, **Activity Log**, and **Settings**.
 - **Active Torrent Management & Controls:** Monitor progress, DL/UL speeds, ETA, ratio, seed/peer counts, categories, and tags. Perform single or bulk Pause/Stop, Resume/Start, Force Recheck, Top/Bottom Queue Priority, and Remove (with optional disk file deletion confirmation). Supports both qBittorrent v5.x (`stop`/`start`) and v4.x (`pause`/`resume`) APIs.
 - **Smart Queue Prioritisation:** Automatically or on-demand (**Prioritise Queue**) reorders queue-managed torrents in qBittorrent so active transfers rank above inactive ones and higher seed counts receive higher priority.
 - **Stalled Download Monitor (Prowlarr + Jackett):** Periodically checks stalled downloads (default every 15 minutes), triggers Force Recheck with cooldown, searches Prowlarr and Jackett for resolution/size-matched replacements, and supports 1-click **Grab & Replace** or optional auto-grab with automatic removal of the stalled torrent and partial files.
@@ -14,8 +14,8 @@ Lightweight local web dashboard for monitoring and managing active qBittorrent t
   - Scans qBittorrent per-category incomplete folders (`download_path` and `temp_path/<category>`) and category download folders for orphaned `.part`/`.parts` files, untracked old downloads, and empty subfolders while protecting active torrent hashes, active `content_path` entries, and category root folders.
   - Supports **Protected Categories** (excluded from previews, scans, and trims) and optional scheduled **Safe Auto-Trim** (strictly limited to orphaned `.part`/`.parts` files and empty subfolders).
 - **Local-First & Portable Storage:** Binds to `127.0.0.1:8787` by default (with an optional LAN bind toggle for `0.0.0.0` in Settings). Stores settings, cached torrent/indexer snapshots, and sanitised action history in a local SQLite database (`data/prowlarr_companion.db`, excluded from Git), redacts secrets from UI responses and logs, and prunes daily log files after 2 days.
-- **Single-Instance Lifecycle & Tab Reuse:** Checks for in-flight activity when launched while already running, shuts down the previous session gracefully, and reuses your open dashboard browser tab.
-- **Automatic Dependency Setup:** Installs missing Python packages (`fastapi`, `uvicorn`, `httpx`) automatically on launch via `start.bat` or `prowlarr_companion.py`.
+- **Windows System Tray, Single-Instance Lifecycle & Smart Tab Reuse:** Console log window auto-hides to the Windows Notification Area with an orange **`P`** tray icon (`Open Dashboard`, `Show/Hide Log Window`, `Exit Prowlarr Companion`). Re-launching checks in-flight activity, shuts down the previous session gracefully, focuses/reuses your open dashboard tab (`BroadcastChannel` + `visibilitychange`), and auto-reloads open tabs whenever static UI assets change via the live `ui_build` fingerprint and `Cache-Control: no-store` / `Pragma: no-cache` headers.
+- **Automatic Dependency Setup & Standalone EXE:** Installs missing Python packages (`fastapi`, `uvicorn`, `httpx`) automatically on launch via `start.bat` or `prowlarr_companion.py`, or runs directly as a compiled `ProwlarrCompanion.exe`.
 
 ## User Manual
 
@@ -29,6 +29,12 @@ A full PDF user manual is included in this repository: **[Prowlarr_Companion_Man
 
 ## Setup & Usage
 
+### Option 1: Standalone Windows Executable (Recommended)
+1. Download `ProwlarrCompanion.exe` from the [Releases](https://github.com/jacosmitza/Prowlarr_Companion/releases) page.
+2. Place it in a dedicated folder (e.g. `C:\Tools\ProwlarrCompanion\`) and run `ProwlarrCompanion.exe`.
+3. Your browser opens `http://127.0.0.1:8787` automatically; the log console minimises to the Windows Notification Area (`P` icon).
+
+### Option 2: Run from Source (Python 3.10+)
 1. Double-click `start.bat` on Windows, or run directly:
    ```powershell
    python prowlarr_companion.py
@@ -36,6 +42,13 @@ A full PDF user manual is included in this repository: **[Prowlarr_Companion_Man
    Missing dependencies from `requirements.txt` are installed automatically.
 2. Open `http://127.0.0.1:8787` in your browser.
 3. Navigate to **Settings** to configure and test your **qBittorrent WebUI**, **Prowlarr API**, **Jackett API**, and **FlareSolverr** connections, then click **Save Changes**.
+
+### Option 3: Build Standalone Executable from Source
+```powershell
+pip install pyinstaller fastapi uvicorn httpx
+pyinstaller --clean --noconfirm ProwlarrCompanion.spec
+```
+`ProwlarrCompanion.spec` disables UPX (`upx=False`) and embeds PE version metadata (`version_info.txt`).
 
 ## Configuration & Database
 

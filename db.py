@@ -40,6 +40,7 @@ DEFAULT_SETTINGS: dict[str, str] = {
     "stalled_auto_recheck": "1",
     "stalled_auto_grab": "0",
     "stalled_auto_prioritize": "1",
+    "stalled_auto_prioritize_interval_sec": "30",
     "stalled_min_seeders": "3",
 }
 
@@ -207,6 +208,10 @@ def get_config(db_path: Path) -> dict[str, Any]:
         auto_trim_hours = max(1, min(168, int(_get("cleaner_auto_trim_hours"))))
     except ValueError:
         auto_trim_hours = 6
+    try:
+        auto_prio_interval = max(10, min(300, int(_get("stalled_auto_prioritize_interval_sec"))))
+    except ValueError:
+        auto_prio_interval = 30
 
     return {
         "qbittorrent": {
@@ -247,6 +252,7 @@ def get_config(db_path: Path) -> dict[str, Any]:
             "auto_recheck": _get("stalled_auto_recheck") == "1",
             "auto_grab": _get("stalled_auto_grab") == "1",
             "auto_prioritize": _get("stalled_auto_prioritize") == "1",
+            "auto_prioritize_interval_sec": auto_prio_interval,
             "min_seeders": stalled_min_seeders,
         },
     }
@@ -295,6 +301,10 @@ def save_config(db_path: Path, cfg: dict[str, Any]) -> None:
         pairs["stalled_auto_recheck"] = "1" if sm.get("auto_recheck", True) else "0"
         pairs["stalled_auto_grab"] = "1" if sm.get("auto_grab", False) else "0"
         pairs["stalled_auto_prioritize"] = "1" if sm.get("auto_prioritize", True) else "0"
+        if "auto_prioritize_interval_sec" in sm:
+            pairs["stalled_auto_prioritize_interval_sec"] = str(
+                max(10, min(300, int(sm.get("auto_prioritize_interval_sec", 30))))
+            )
         pairs["stalled_min_seeders"] = str(max(1, min(1000, int(sm.get("min_seeders", 3)))))
     with _connect(db_path) as conn:
         for k, v in pairs.items():

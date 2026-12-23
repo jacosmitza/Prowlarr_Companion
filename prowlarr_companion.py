@@ -31,12 +31,16 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-BASE_DIR = Path(__file__).resolve().parent
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+BASE_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else Path(__file__).resolve().parent
+RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR)) if IS_FROZEN else BASE_DIR
 REQUIREMENTS_PATH = BASE_DIR / "requirements.txt"
 REQUIRED_MODULES = ("fastapi", "uvicorn", "httpx")
 
 
 def ensure_dependencies() -> None:
+    if IS_FROZEN:
+        return
     missing = [mod for mod in REQUIRED_MODULES if importlib.util.find_spec(mod) is None]
     if not missing:
         return
@@ -64,7 +68,7 @@ APP_VERSION = "1.0.0"
 LEGACY_CONFIG_PATH = BASE_DIR / "config.json"
 DB_PATH = BASE_DIR / "data" / "prowlarr_companion.db"
 INSTANCE_FILE = BASE_DIR / "data" / "instance.json"
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = (BASE_DIR / "static") if (BASE_DIR / "static").is_dir() else (RESOURCE_DIR / "static")
 LOGS_DIR = BASE_DIR / "logs"
 LOG_RETENTION_DAYS = 2
 TAB_ACTIVE_WINDOW_SEC = 15.0
@@ -180,6 +184,7 @@ def redact_config_for_ui(cfg: dict[str, Any]) -> dict[str, Any]:
                 "auto_recheck": True,
                 "auto_grab": False,
                 "auto_prioritize": True,
+                "auto_prioritize_interval_sec": 30,
                 "min_seeders": 3,
             },
         ),
@@ -1599,20 +1604,111 @@ class SafeAutoTrimMonitor:
 
 
 # ---------------------------------------------------------------------------
+# Automatic Queue Priority Monitor (independent background loop)
+# ---------------------------------------------------------------------------
+
+class AutoPriorityMonitor:
+    """Continuously keeps active torrents above inactive ones and higher seeds first."""
+
+    def __init__(self) -> None:
+        self._lock = asyncio.Lock()
+        self._task: asyncio.Task[None] | None = None
+        self._stop_event = asyncio.Event()
+        self.last_run_at: str | None = None
+        self.last_reordered: int = 0
+        self.last_queued_count: int = 0
+        self.queueing_disabled: bool = False
+        self.last_error: str = ""
+        self._warned_queueing_disabled: bool = False
+
+    def start(self) -> None:
+        if self._task is None or self._task.done():
+            self._stop_event.clear()
+            self._task = asyncio.create_task(self._loop())
+
+    async def stop(self) -> None:
+        self._stop_event.set()
+        if self._task is not None and not self._task.done():
+            self._task.cancel()
+            try:
+                await self._task
+            except asyncio.CancelledError:
+                pass
+
+    async def _loop(self) -> None:
+        # Run shortly after startup so priorities are applied immediately without waiting for StalledMonitor
+        try:
+            await asyncio.wait_for(self._stop_event.wait(), timeout=3.0)
+            return
+        except asyncio.TimeoutError:
+            pass
+
+        while not self._stop_event.is_set():
+            sm = load_config().get("stalled_monitor", {})
+            if sm.get("auto_prioritize", True):
+                await self.run_once(source="auto_priority")
+            interval_sec = max(10, min(300, int(sm.get("auto_prioritize_interval_sec", 30))))
+            try:
+                await asyncio.wait_for(self._stop_event.wait(), timeout=interval_sec)
+                break
+            except asyncio.TimeoutError:
+                pass
+
+    async def run_once(self, source: str = "auto_priority") -> dict[str, Any]:
+        if self._lock.locked():
+            return self.get_status()
+        async with self._lock:
+            cfg = load_config()
+            try:
+                res = await rebalance_queue_priorities(cfg["qbittorrent"], source=source)
+                self.last_run_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                self.last_queued_count = int(res.get("queued_count", 0))
+                self.last_reordered = int(res.get("reordered", 0))
+                self.queueing_disabled = bool(res.get("queueing_disabled", False))
+                self.last_error = ""
+                if self.queueing_disabled and not self._warned_queueing_disabled:
+                    logger.warning(
+                        "Auto-prioritise paused: Torrent Queueing is disabled in qBittorrent "
+                        "(enable Options -> BitTorrent -> Torrent Queueing)."
+                    )
+                    self._warned_queueing_disabled = True
+                elif not self.queueing_disabled:
+                    self._warned_queueing_disabled = False
+            except (HTTPException, httpx.RequestError) as exc:
+                self.last_error = exc.detail if isinstance(exc, HTTPException) else f"qBittorrent unreachable ({type(exc).__name__})"
+            return self.get_status()
+
+    def get_status(self) -> dict[str, Any]:
+        sm = load_config().get("stalled_monitor", {})
+        return {
+            "enabled": bool(sm.get("auto_prioritize", True)),
+            "interval_sec": max(10, min(300, int(sm.get("auto_prioritize_interval_sec", 30)))),
+            "last_run_at": self.last_run_at,
+            "last_queued_count": self.last_queued_count,
+            "last_reordered": self.last_reordered,
+            "queueing_disabled": self.queueing_disabled,
+            "last_error": self.last_error,
+        }
+
+
+# ---------------------------------------------------------------------------
 # FastAPI App & Schemas
 # ---------------------------------------------------------------------------
 
 stalled_monitor = StalledMonitor()
 safe_auto_trim = SafeAutoTrimMonitor()
+auto_priority_monitor = AutoPriorityMonitor()
 
 
 @asynccontextmanager
 async def app_lifespan(_app: FastAPI):
     stalled_monitor.start()
     safe_auto_trim.start()
+    auto_priority_monitor.start()
     try:
         yield
     finally:
+        await auto_priority_monitor.stop()
         await safe_auto_trim.stop()
         await stalled_monitor.stop()
 
@@ -2316,6 +2412,7 @@ class ConfigUpdate(BaseModel):
     stalled_auto_recheck: bool = Field(default=True)
     stalled_auto_grab: bool = Field(default=False)
     stalled_auto_prioritize: bool = Field(default=True)
+    stalled_auto_prioritize_interval_sec: int = Field(default=30, ge=10, le=300)
     stalled_min_seeders: int = Field(default=3, ge=1, le=1000)
 
 
@@ -2502,6 +2599,7 @@ async def update_config(payload: ConfigUpdate) -> dict[str, Any]:
         "auto_recheck": payload.stalled_auto_recheck,
         "auto_grab": payload.stalled_auto_grab,
         "auto_prioritize": payload.stalled_auto_prioritize,
+        "auto_prioritize_interval_sec": payload.stalled_auto_prioritize_interval_sec,
         "min_seeders": payload.stalled_min_seeders,
     }
 
@@ -2651,6 +2749,7 @@ async def get_dashboard() -> dict[str, Any]:
         "jackett": jackett_result,
         "flaresolverr": flaresolverr_result,
         "stalled_monitor": stalled_monitor.get_status(),
+        "auto_priority": auto_priority_monitor.get_status(),
         "database": db.get_db_stats(DB_PATH),
     }
 
@@ -2732,6 +2831,11 @@ async def rebalance_queue_priorities(
         "already_optimal": False,
         "queueing_disabled": False,
     }
+
+
+@app.get("/api/torrents/priority/status")
+async def get_priority_status() -> dict[str, Any]:
+    return auto_priority_monitor.get_status()
 
 
 @app.post("/api/torrents/prioritize")
