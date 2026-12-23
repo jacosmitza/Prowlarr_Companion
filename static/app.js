@@ -224,6 +224,7 @@
       renderSidebarStatus(data.qbittorrent, data.prowlarr, data.jackett, data.flaresolverr, data.database);
       renderKpis(data.qbittorrent);
       if (data.stalled_monitor) renderStalledMonitor(data.stalled_monitor);
+      if (data.auto_priority) renderAutoPriorityStatus(data.auto_priority);
       state.torrents = data.qbittorrent.torrents || [];
       updateCategories(data.qbittorrent.categories || []);
       renderTable();
@@ -942,6 +943,7 @@
       $("cfgStalledAutoRecheck").checked = sm.auto_recheck !== false;
       $("cfgStalledAutoGrab").checked = sm.auto_grab === true;
       $("cfgStalledAutoPrioritize").checked = sm.auto_prioritize !== false;
+      $("cfgAutoPrioritizeInterval").value = sm.auto_prioritize_interval_sec ?? 30;
 
       const cl = cfg.cleaner || {};
       $("cfgCleanerProtected").value = cl.protected_categories || "";
@@ -983,6 +985,7 @@
       stalled_auto_recheck: $("cfgStalledAutoRecheck").checked,
       stalled_auto_grab: $("cfgStalledAutoGrab").checked,
       stalled_auto_prioritize: $("cfgStalledAutoPrioritize").checked,
+      stalled_auto_prioritize_interval_sec: Number($("cfgAutoPrioritizeInterval").value) || 30,
     };
     try {
       await apiJson("/api/config", { method: "POST", body: JSON.stringify(payload) });
@@ -1395,6 +1398,19 @@
       frag.appendChild(tr);
     });
     tbody.appendChild(frag);
+  }
+
+  function renderAutoPriorityStatus(ap) {
+    const btn = $("btnAutoPrioritize");
+    if (!btn) return;
+    if (ap.queueing_disabled) {
+      btn.title = "Auto-prioritise paused: enable Torrent Queueing in qBittorrent (Options -> BitTorrent)";
+    } else if (ap.enabled) {
+      const last = ap.last_run_at ? `Last check: ${ap.last_run_at}` : "Starting soon";
+      btn.title = `Auto-prioritise ON (every ${ap.interval_sec || 30}s) · ${last} · Click to run now`;
+    } else {
+      btn.title = "Auto-prioritise OFF · Click to move active torrents above inactive and rank higher seeds first";
+    }
   }
 
   async function runAutoPrioritize() {

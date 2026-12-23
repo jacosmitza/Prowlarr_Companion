@@ -545,10 +545,16 @@
                   <input id="cfgStalledAutoGrab" type="checkbox">
                   <span>Auto-grab resolution/size-matched replacement &amp; remove stalled torrent + partial files</span>
                 </label>
-                <label class="checkbox-row">
-                  <input id="cfgStalledAutoPrioritize" type="checkbox" checked>
-                  <span>Auto-prioritise queue (move active torrents above inactive; higher seeds get higher priority)</span>
-                </label>
+                <div class="field-row">
+                  <label class="checkbox-row">
+                    <input id="cfgStalledAutoPrioritize" type="checkbox" checked>
+                    <span>Auto-prioritise queue (move active torrents above inactive; higher seeds get higher priority)</span>
+                  </label>
+                  <label class="field">
+                    <span>Auto-prioritise interval (seconds, 10–300)</span>
+                    <input id="cfgAutoPrioritizeInterval" class="input" type="number" min="10" max="300" value="30">
+                  </label>
+                </div>
               </div>
             </article>
 
