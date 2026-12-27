@@ -1,0 +1,70 @@
+# Author: Jaco Smit & Google Gemini
+# Date: 2026-12-27
+# Description: Node 24-compatible GitHub Actions CI build workflow for Prowlarr_Companion.
+#              Uses v7 official actions (Node 24 runtime; zero Node 20 dependencies).
+
+name: Build Windows Executable
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify & Build (windows-latest)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Syntax verification
+        shell: pwsh
+        run: |
+          python -m py_compile prowlarr_companion.py db.py
+
+      - name: Build ProwlarrCompanion.exe
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm ProwlarrCompanion.spec
+
+      - name: Upload unsigned build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ProwlarrCompanion-windows
+          path: dist/ProwlarrCompanion.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      # Optional SignPath Foundation signing (enable after configuring SIGNPATH_API_TOKEN secret):
+      # - name: Sign with SignPath Foundation
+      #   if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+      #   uses: signpath/github-action-submit-signing-request@v3
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: '<YOUR_SIGNPATH_ORG_ID>'
+      #     project-slug: 'Prowlarr_Companion'
+      #     signing-policy-slug: 'release-signing'
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: 'signed'
