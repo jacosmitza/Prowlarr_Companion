@@ -110,6 +110,8 @@ def init_db(db_path: Path, legacy_config_path: Path | None = None) -> None:
                 enabled INTEGER NOT NULL DEFAULT 1,
                 failing INTEGER NOT NULL DEFAULT 0,
                 disabled_till TEXT NOT NULL DEFAULT '',
+                torznab_url TEXT NOT NULL DEFAULT '',
+                indexer_impl TEXT NOT NULL DEFAULT '',
                 last_synced_at TEXT NOT NULL
             );
 
@@ -132,6 +134,11 @@ def init_db(db_path: Path, legacy_config_path: Path | None = None) -> None:
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(torrents_info)").fetchall()}
         if "priority" not in cols:
             conn.execute("ALTER TABLE torrents_info ADD COLUMN priority INTEGER NOT NULL DEFAULT 0")
+        idx_cols = {r["name"] for r in conn.execute("PRAGMA table_info(prowlarr_indexers)").fetchall()}
+        if "torznab_url" not in idx_cols:
+            conn.execute("ALTER TABLE prowlarr_indexers ADD COLUMN torznab_url TEXT NOT NULL DEFAULT ''")
+        if "indexer_impl" not in idx_cols:
+            conn.execute("ALTER TABLE prowlarr_indexers ADD COLUMN indexer_impl TEXT NOT NULL DEFAULT ''")
 
         existing = {row["key"] for row in conn.execute("SELECT key FROM settings").fetchall()}
         now = _utc_now()
@@ -398,6 +405,38 @@ def get_cached_torrents(db_path: Path) -> list[dict[str, Any]]:
     return result
 
 
+def _extract_torznab_url_from_indexer(idx: dict[str, Any]) -> str:
+    """Extract a per-site Torznab/Jackett URL from a Prowlarr /api/v1/indexer entry (no API key stored)."""
+    fields = idx.get("fields")
+    if not isinstance(fields, list):
+        return ""
+    base_url = ""
+    api_path = ""
+    for f in fields:
+        if not isinstance(f, dict):
+            continue
+        name = str(f.get("name") or "").lower()
+        val = f.get("value")
+        if not isinstance(val, str) or not val.strip():
+            continue
+        if name in ("baseurl", "base_url"):
+            base_url = val.strip().rstrip("/")
+        elif name in ("apipath", "api_path"):
+            api_path = val.strip()
+    if not base_url:
+        return ""
+    impl = str(idx.get("implementation") or idx.get("implementationName") or "").lower()
+    if "/api/v2.0/indexers/" in base_url.lower() or "torznab" in base_url.lower() or "torznab" in impl:
+        if api_path:
+            if not api_path.startswith("/"):
+                api_path = "/" + api_path
+            return f"{base_url}{api_path}" if not base_url.lower().endswith(api_path.lower()) else base_url
+        if "/api/v2.0/indexers/" in base_url.lower() and not base_url.lower().endswith("/api"):
+            return f"{base_url}/api"
+        return base_url
+    return ""
+
+
 def sync_indexers(
     db_path: Path,
     indexers: list[dict[str, Any]],
@@ -413,17 +452,22 @@ def sync_indexers(
             idx_id = int(idx_id)
             ids.append(idx_id)
             disabled_till = failing_map.get(idx_id, "")
+            torznab_url = _extract_torznab_url_from_indexer(idx)
+            impl = str(idx.get("implementation") or idx.get("implementationName") or "")
             conn.execute(
                 """
                 INSERT INTO prowlarr_indexers (
-                    indexer_id, name, protocol, enabled, failing, disabled_till, last_synced_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    indexer_id, name, protocol, enabled, failing, disabled_till,
+                    torznab_url, indexer_impl, last_synced_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(indexer_id) DO UPDATE SET
                     name = excluded.name,
                     protocol = excluded.protocol,
                     enabled = excluded.enabled,
                     failing = excluded.failing,
                     disabled_till = excluded.disabled_till,
+                    torznab_url = excluded.torznab_url,
+                    indexer_impl = excluded.indexer_impl,
                     last_synced_at = excluded.last_synced_at
                 """,
                 (
@@ -433,6 +477,8 @@ def sync_indexers(
                     1 if idx.get("enable") else 0,
                     1 if disabled_till else 0,
                     disabled_till,
+                    torznab_url,
+                    impl,
                     now,
                 ),
             )
@@ -441,6 +487,20 @@ def sync_indexers(
             conn.execute(f"DELETE FROM prowlarr_indexers WHERE indexer_id NOT IN ({placeholders})", ids)
         else:
             conn.execute("DELETE FROM prowlarr_indexers")
+
+
+def get_jackett_links_from_prowlarr(db_path: Path) -> list[dict[str, Any]]:
+    """Return enabled, non-failing per-site Jackett/Torznab URLs discovered from Prowlarr."""
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            """
+            SELECT indexer_id, name, torznab_url, indexer_impl
+            FROM prowlarr_indexers
+            WHERE enabled = 1 AND failing = 0 AND torznab_url != ''
+            ORDER BY name COLLATE NOCASE
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def get_cached_indexers(db_path: Path) -> list[dict[str, Any]]:
@@ -456,6 +516,8 @@ def get_cached_indexers(db_path: Path) -> list[dict[str, Any]]:
             "enabled": bool(r["enabled"]),
             "failing": bool(r["failing"]),
             "disabled_till": r["disabled_till"],
+            "torznab_url": r["torznab_url"] if "torznab_url" in r.keys() else "",
+            "indexer_impl": r["indexer_impl"] if "indexer_impl" in r.keys() else "",
             "last_synced_at": r["last_synced_at"],
         }
         for r in rows

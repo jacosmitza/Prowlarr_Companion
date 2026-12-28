@@ -3,7 +3,7 @@
 # Description: Prowlarr_Companion - Lightweight local web dashboard for managing
 #              active qBittorrent torrents alongside Prowlarr indexer health & search,
 #              backed by a local SQLite database.
-# Version: 1.0.0
+# Version: 1.0.1
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ from pydantic import BaseModel, Field
 
 import db
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 LEGACY_CONFIG_PATH = BASE_DIR / "config.json"
 DB_PATH = BASE_DIR / "data" / "prowlarr_companion.db"
 INSTANCE_FILE = BASE_DIR / "data" / "instance.json"
@@ -1030,6 +1030,14 @@ class QBittorrentClient:
 # Prowlarr API v1 Client
 # ---------------------------------------------------------------------------
 
+def _format_exc(exc: BaseException) -> str:
+    """Return a non-empty, human-readable exception message (handles blank httpx.ReadTimeout)."""
+    if isinstance(exc, HTTPException):
+        return str(exc.detail)
+    text = str(exc).strip()
+    return f"{type(exc).__name__}: {text}" if text else type(exc).__name__
+
+
 class ProwlarrClient:
     async def _request(
         self,
@@ -1094,12 +1102,26 @@ class ProwlarrClient:
         }
 
     async def search(self, cfg: dict[str, Any], query: str, limit: int = 40) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"query": query, "type": "search"}
+        # Restrict searches to enabled, non-failing torrent indexers so failing trackers do not cause timeouts
+        try:
+            cached_idx = db.get_cached_indexers(DB_PATH)
+            healthy_ids = [
+                int(i["indexer_id"])
+                for i in cached_idx
+                if i.get("enabled") and not i.get("failing") and str(i.get("protocol") or "").lower() == "torrent"
+            ]
+            if healthy_ids:
+                params["indexerIds"] = healthy_ids
+        except Exception:
+            pass
+
         resp = await self._request(
             "GET",
             "/api/v1/search",
             cfg,
-            params={"query": query, "type": "search"},
-            timeout=25.0,
+            params=params,
+            timeout=35.0,
         )
         if resp.status_code != 200:
             raise HTTPException(
@@ -1122,6 +1144,7 @@ class ProwlarrClient:
                     "leechers": int(item.get("leechers", 0) or 0),
                     "age": int(item.get("age", 0) or 0),
                     "publishDate": item.get("publishDate", ""),
+                    "infoHash": str(item.get("infoHash") or "").strip().lower(),
                 }
             )
         results.sort(key=lambda r: (r["seeders"], -r["size"]), reverse=True)
@@ -1135,10 +1158,17 @@ class ProwlarrClient:
             json_body={"guid": guid, "indexerId": indexer_id},
             timeout=20.0,
         )
+        if resp.status_code == 409:
+            detail_msg = (resp.text or "").strip().replace("\n", " ")[:160]
+            raise HTTPException(
+                status_code=409,
+                detail=f"Prowlarr grab conflict (HTTP 409): {detail_msg or 'release already exists or rejected by download client'}.",
+            )
         if resp.status_code not in (200, 201, 202):
+            detail_msg = (resp.text or "").strip().replace("\n", " ")[:160]
             raise HTTPException(
                 status_code=502,
-                detail=f"Prowlarr grab failed with HTTP {resp.status_code}.",
+                detail=f"Prowlarr grab failed with HTTP {resp.status_code}: {detail_msg}" if detail_msg else f"Prowlarr grab failed with HTTP {resp.status_code}.",
             )
 
 
@@ -1174,6 +1204,7 @@ def parse_jackett_torznab_xml(xml_text: str, limit: int = 30) -> list[dict[str, 
         indexer = "Jackett"
         seeders = 0
         leechers = 0
+        info_hash = ""
         for child in item:
             tag_local = child.tag.split("}")[-1].lower()
             if tag_local == "jackettindexer" and (child.text or "").strip():
@@ -1203,6 +1234,8 @@ def parse_jackett_torznab_xml(xml_text: str, limit: int = 30) -> list[dict[str, 
                         leechers = int(val)
                     except ValueError:
                         pass
+                elif name == "infohash" and val:
+                    info_hash = val.lower()
 
         if title and link:
             results.append(
@@ -1215,6 +1248,7 @@ def parse_jackett_torznab_xml(xml_text: str, limit: int = 30) -> list[dict[str, 
                     "size": size,
                     "seeders": seeders,
                     "leechers": leechers,
+                    "infoHash": info_hash,
                 }
             )
 
@@ -1223,6 +1257,11 @@ def parse_jackett_torznab_xml(xml_text: str, limit: int = 30) -> list[dict[str, 
 
 
 class JackettClient:
+    def __init__(self) -> None:
+        self._cached_sites: list[str] = []
+        self._cached_sites_ts: float = 0.0
+        self._cached_base_url: str = ""
+
     async def get_status_summary(self, cfg: dict[str, Any]) -> dict[str, Any]:
         url = (cfg.get("url") or "").rstrip("/")
         api_key = (cfg.get("api_key") or "").strip()
@@ -1243,11 +1282,80 @@ class JackettClient:
             if root.tag.lower() == "error":
                 desc = root.attrib.get("description") or "Invalid API key or Jackett error."
                 return {"configured": True, "connected": False, "error": desc}
-            count = len(root.findall(".//indexer"))
+            site_ids = [
+                el.attrib.get("id", "").strip()
+                for el in root.findall(".//indexer")
+                if el.attrib.get("id", "").strip()
+            ]
+            # Cache individual per-site Torznab URLs discovered from Jackett
+            if site_ids:
+                self._cached_sites = [
+                    f"{url}/api/v2.0/indexers/{sid}/results/torznab/api"
+                    for sid in site_ids
+                ]
+                self._cached_sites_ts = time.time()
+                self._cached_base_url = url
+            count = len(site_ids) if site_ids else len(root.findall(".//indexer"))
         except ET.ParseError:
             return {"configured": True, "connected": False, "error": "Unexpected non-XML response from Jackett."}
 
         return {"configured": True, "connected": True, "indexers_configured": count}
+
+    async def discover_per_site_urls(self, cfg: dict[str, Any]) -> list[str]:
+        """Discover one Torznab URL per torrent site:
+        1) First read any Jackett/Torznab links configured in Prowlarr's /api/v1/indexer config (via SQLite).
+        2) Otherwise use Jackett's own configured indexer list (cached 10 minutes)."""
+        # Source 1: per-site Jackett/Torznab links extracted from Prowlarr
+        try:
+            prowlarr_links = db.get_jackett_links_from_prowlarr(DB_PATH)
+            urls_from_prowlarr = [
+                str(r["torznab_url"]).strip()
+                for r in prowlarr_links
+                if str(r.get("torznab_url") or "").strip()
+                and "/api/v2.0/indexers/all/" not in str(r["torznab_url"]).lower()
+            ]
+            if urls_from_prowlarr:
+                return urls_from_prowlarr
+        except Exception:
+            pass
+
+        # Source 2: per-site URLs from Jackett's own configured indexers
+        url = (cfg.get("url") or "").rstrip("/")
+        if (
+            self._cached_sites
+            and self._cached_base_url == url
+            and (time.time() - self._cached_sites_ts) < 600.0
+        ):
+            return list(self._cached_sites)
+
+        try:
+            summary = await self.get_status_summary(cfg)
+            if summary.get("connected") and self._cached_sites:
+                return list(self._cached_sites)
+        except httpx.RequestError:
+            pass
+        return []
+
+    async def _search_single_site(
+        self,
+        client: httpx.AsyncClient,
+        site_url: str,
+        api_key: str,
+        query: str,
+        sem: asyncio.Semaphore,
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        async with sem:
+            try:
+                resp = await client.get(
+                    site_url,
+                    params={"apikey": api_key, "t": "search", "q": query},
+                )
+                if resp.status_code != 200:
+                    return []
+                return parse_jackett_torznab_xml(resp.text, limit=limit)
+            except (httpx.RequestError, ET.ParseError, ValueError):
+                return []
 
     async def search(self, cfg: dict[str, Any], query: str, limit: int = 25) -> list[dict[str, Any]]:
         url = (cfg.get("url") or "").rstrip("/")
@@ -1255,6 +1363,19 @@ class JackettClient:
         if not url or not api_key:
             return []
         verify_ssl = bool(cfg.get("verify_ssl", True))
+
+        site_urls = await self.discover_per_site_urls(cfg)
+        if site_urls:
+            # Query per-site Jackett links concurrently with bounded semaphore & per-site 10s timeout
+            sem = asyncio.Semaphore(4)
+            async with httpx.AsyncClient(timeout=10.0, verify=verify_ssl) as client:
+                batches = await asyncio.gather(
+                    *(self._search_single_site(client, su, api_key, query, sem, limit) for su in site_urls)
+                )
+            combined = [item for batch in batches for item in batch]
+            return deduplicate_search_results(combined, limit=limit)
+
+        # Fallback to aggregate /all/ endpoint only when no per-site links are available
         async with httpx.AsyncClient(timeout=25.0, verify=verify_ssl) as client:
             resp = await client.get(
                 f"{url}/api/v2.0/indexers/all/results/torznab/api",
@@ -1417,6 +1538,9 @@ class StalledMonitor:
                         try:
                             pr_res = await prowlarr_client.search(cfg["prowlarr"], query, limit=15)
                             for r in pr_res:
+                                cand_hash = str(r.get("infoHash") or "").lower()
+                                if cand_hash and cand_hash == thash.lower():
+                                    continue  # Never treat the stalled torrent itself as a replacement
                                 if int(r.get("seeders", 0)) >= min_seeders and is_compatible_replacement(
                                     tname, tsize, r.get("title", ""), int(r.get("size") or 0)
                                 ):
@@ -1424,17 +1548,20 @@ class StalledMonitor:
                                     c["source"] = "prowlarr"
                                     candidates.append(c)
                         except (HTTPException, httpx.RequestError) as exc:
-                            logger.warning("Stalled monitor Prowlarr search error: %s", exc)
+                            logger.warning("Stalled monitor Prowlarr search error: %s", _format_exc(exc))
                     if jackett_ready:
                         try:
                             jk_res = await jackett_client.search(cfg["jackett"], query, limit=15)
                             for r in jk_res:
+                                cand_hash = str(r.get("infoHash") or "").lower()
+                                if cand_hash and cand_hash == thash.lower():
+                                    continue  # Never treat the stalled torrent itself as a replacement
                                 if int(r.get("seeders", 0)) >= min_seeders and is_compatible_replacement(
                                     tname, tsize, r.get("title", ""), int(r.get("size") or 0)
                                 ):
                                     candidates.append(r)
                         except (HTTPException, httpx.RequestError) as exc:
-                            logger.warning("Stalled monitor Jackett search error: %s", exc)
+                            logger.warning("Stalled monitor Jackett search error: %s", _format_exc(exc))
 
                 candidates = deduplicate_search_results(candidates, limit=10)
                 best = candidates[0] if candidates else None
@@ -1465,9 +1592,16 @@ class StalledMonitor:
                                         "ok",
                                     )
                                 except (HTTPException, httpx.RequestError) as del_exc:
-                                    logger.warning("Replacement grabbed, but could not delete stalled torrent %s: %s", tname[:60], del_exc)
-                        except (HTTPException, httpx.RequestError) as exc:
-                            logger.warning("Stalled monitor auto-grab failed for %s: %s", tname[:60], exc)
+                                    logger.warning("Replacement grabbed, but could not delete stalled torrent %s: %s", tname[:60], _format_exc(del_exc))
+                        except HTTPException as exc:
+                            if exc.status_code == 409:
+                                # Already in download client / duplicate conflict — remember so we don't spam every 15 min
+                                self._auto_grabbed.add(thash)
+                                logger.info("Skipped duplicate auto-grab for %s: %s", tname[:60], exc.detail)
+                            else:
+                                logger.warning("Stalled monitor auto-grab failed for %s: %s", tname[:60], _format_exc(exc))
+                        except httpx.RequestError as exc:
+                            logger.warning("Stalled monitor auto-grab failed for %s: %s", tname[:60], _format_exc(exc))
 
                 items_out.append(
                     {
